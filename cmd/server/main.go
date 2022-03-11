@@ -10,18 +10,26 @@ import (
 	"github.com/gorilla/mux"
 )
 
+type example struct {
+	ID      int    `json:"id"`
+	Message string `json:"message"`
+}
+
 func main() {
 	ctx := context.Background()
 
-	p, err := cloudevents.NewHTTP()
-	if err != nil {
-		log.Fatalf("failed to create protocol: %v", err)
-	}
+	er := NewEventRouter(ctx)
 
-	h, err := cloudevents.NewHTTPReceiveHandler(ctx, p, receive)
-	if err != nil {
-		log.Fatalf("failed to create handler: %v", err)
-	}
+	er.HandleFunc("com.cloudevents.sample.sent", func(ctx context.Context, event cloudevents.Event) {
+		var data example
+
+		if err := event.DataAs(&data); err != nil {
+			log.Printf("failed to unmarshal data: %v", err)
+		}
+
+		log.Printf("received:\n%v", event)
+		log.Printf("unmarshaled: %+v", data)
+	})
 
 	r := mux.NewRouter()
 
@@ -30,32 +38,10 @@ func main() {
 		json.NewEncoder(w).Encode(map[string]bool{"ok": true})
 	})
 
-	r.Handle("/events", h)
+	r.Handle("/events", er)
 
 	log.Printf("listening on on :8088")
 	if err := http.ListenAndServe(":8088", r); err != nil {
 		log.Fatalf("failed to listen: %v", err)
-	}
-}
-
-func receive(ctx context.Context, event cloudevents.Event) {
-	switch event.Type() {
-	case "com.cloudevents.sample.sent":
-		log.Printf("received:\n%v", event)
-
-		type example struct {
-			ID      int    `json:"id"`
-			Message string `json:"message"`
-		}
-
-		var data example
-
-		if err := event.DataAs(&data); err != nil {
-			log.Printf("failed to unmarshal data: %v", err)
-		}
-
-		log.Printf("unmarshaled: %+v", data)
-	default:
-		log.Printf("received:\n%v", event)
 	}
 }
