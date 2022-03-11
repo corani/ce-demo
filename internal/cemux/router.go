@@ -1,4 +1,4 @@
-package main
+package cemux
 
 import (
 	"context"
@@ -27,7 +27,7 @@ func (m Router) Dispatch(ctx context.Context, event cloudevents.Event) (*cloudev
 	return nil, nil
 }
 
-func NewEventRouter(ctx context.Context) Router {
+func NewRouter(ctx context.Context) Router {
 	er := Router{
 		routes: make(map[string]handlerFunc),
 	}

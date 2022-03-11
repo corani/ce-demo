@@ -8,6 +8,7 @@ import (
 	"net/http"
 
 	cloudevents "github.com/cloudevents/sdk-go/v2"
+	"github.com/corani/ce-demo/internal/cemux"
 	"github.com/google/uuid"
 	"github.com/gorilla/mux"
 )
@@ -27,7 +28,7 @@ func main() {
 		json.NewEncoder(w).Encode(map[string]bool{"ok": true})
 	})
 
-	er := NewEventRouter(ctx)
+	er := cemux.NewRouter(ctx)
 
 	er.HandleFunc("com.cloudevents.sample.sent", handleExample)
 
