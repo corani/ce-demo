@@ -5,7 +5,6 @@ import (
 	"log"
 
 	cloudevents "github.com/cloudevents/sdk-go/v2"
-	cehttp "github.com/cloudevents/sdk-go/v2/protocol/http"
 )
 
 func main() {
@@ -34,13 +33,11 @@ func main() {
 			log.Fatalf("failed to set data: %v", err)
 		}
 
-		res := c.Send(ctx, e)
-		if cloudevents.IsUndelivered(res) {
+		res, err := c.Request(ctx, e)
+		if cloudevents.IsUndelivered(err) {
 			log.Printf("Failed to send %d: %v", i, res)
 		} else {
-			var httpResult *cehttp.Result
-			cloudevents.ResultAs(res, &httpResult)
-			log.Printf("Sent %d with status code %d", i, httpResult.StatusCode)
+			log.Printf("Send %d, received:\n%v", i, res)
 		}
 	}
 }

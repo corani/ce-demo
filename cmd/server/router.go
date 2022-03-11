@@ -8,7 +8,7 @@ import (
 	cloudevents "github.com/cloudevents/sdk-go/v2"
 )
 
-type handlerFunc func(context.Context, cloudevents.Event)
+type handlerFunc func(context.Context, cloudevents.Event) (*cloudevents.Event, error)
 
 type Router struct {
 	http.Handler
@@ -19,10 +19,12 @@ func (m Router) HandleFunc(kind string, fn handlerFunc) {
 	m.routes[kind] = fn
 }
 
-func (m Router) Dispatch(ctx context.Context, event cloudevents.Event) {
+func (m Router) Dispatch(ctx context.Context, event cloudevents.Event) (*cloudevents.Event, error) {
 	if handler, ok := m.routes[event.Type()]; ok {
-		handler(ctx, event)
+		return handler(ctx, event)
 	}
+
+	return nil, nil
 }
 
 func NewEventRouter(ctx context.Context) Router {
